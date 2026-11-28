@@ -94,6 +94,11 @@ def validate(payload) -> None:
     _read_payload(payload)
 
 
+def execute(payload, engine=None):
+    """Public entry used by both the queue worker and reconciliation backfills."""
+    return solve(payload, engine)
+
+
 def solve(payload, engine):
     """Rebuild an isolated logical index. The application owns persistence."""
     capacity, first, last, scores = _read_payload(payload)

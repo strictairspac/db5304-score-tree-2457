@@ -8,6 +8,16 @@
 - 页容量设置
 - 索引巡检
 - 范围借阅单
+- 月底盘点对账（任选两批已巡检目录，按定宽号段核对新登、下架、谱名或份数变化）
+
+### 月底盘点对账
+
+- 经办员在「月底盘点对账」选择旧批、新批和号段宽度（1 至 10,000），可选「每轮核对号段数」让任务分段执行。
+- 两批号段先比对内容指纹：指纹一致直接跳过且不读该段谱名原文，页边界不同但内容相同同样跳过；只有指纹不同的号段才逐条核对。
+- 旧批缺少巡检材料时自动按需补做单批执行，补做记录进入对账报告。
+- 任务按号段落库，可在暂停、失败或中断后从待核号段恢复；重试不会重复记录已确认的差异。
+- 后端接口为 `POST /reconciliations`、`GET /reconciliations`、`GET /reconciliations/{id}`、`POST /reconciliations/{id}/retry`。
+- 后端测试：`PYTHONPATH=. python tests/test_reconciliation.py` 与 `PYTHONPATH=. python tests/test_recon_api.py`（使用 SQLite 内存库，不依赖容器）。
 
 ## 本地运行
 

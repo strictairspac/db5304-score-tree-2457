@@ -4,8 +4,8 @@ from sqlalchemy import text
 from src.config.settings import cache, engine
 from src.controllers.workflow import download
 from src.models.tables import audit, cases, evidence, runs
-from src.schemas.workflow import CaseForm, LoginForm, ReviewForm
-from src.services import domain, workflow
+from src.schemas.workflow import CaseForm, LoginForm, ReconForm, ReviewForm
+from src.services import domain, reconciliation, workflow
 from src.services.security import current_user, login, operator, reviewer
 
 router = APIRouter()
@@ -67,3 +67,23 @@ def review_evidence(identity: int, form: ReviewForm, actor=Depends(reviewer)):
 @router.get('/audit')
 def list_audit(_=Depends(current_user)):
     return workflow.recent(audit)
+
+
+@router.post('/reconciliations', status_code=201)
+def create_recon(form: ReconForm, actor=Depends(operator)):
+    return reconciliation.create_reconciliation(form.model_dump(), actor)
+
+
+@router.get('/reconciliations')
+def list_recon(_=Depends(current_user)):
+    return reconciliation.list_reconciliations()
+
+
+@router.get('/reconciliations/{identity}')
+def get_recon(identity: int, _=Depends(current_user)):
+    return reconciliation.get_reconciliation(identity)
+
+
+@router.post('/reconciliations/{identity}/retry', status_code=202)
+def retry_recon(identity: int, actor=Depends(operator)):
+    return reconciliation.retry_reconciliation(identity, actor)
